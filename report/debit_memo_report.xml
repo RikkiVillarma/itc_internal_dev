@@ -4,16 +4,23 @@
     <t t-call="web.external_layout">
     <t t-foreach="docs" t-as="o">
 
+    <!-- TIN type comes from the commercial (company) partner, where the TIN lives -->
+    <t t-set="cust_partner" t-value="o.partner_id.commercial_partner_id"/>
+    <t t-set="tin_type" t-value="cust_partner.x_vat_status"/>
+    <t t-set="vat_status_label" t-value="{'vat': 'VAT Registered', 'non_vat': 'Non-VAT'}.get(tin_type, '')"/>
+
     <div class="page" style="font-family: Arial, sans-serif; font-size: 13px; padding: 20px;">
     <main>
 
       <!-- HEADER (Company header handled by external_layout) -->
       <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:25px;">
         <div></div>
-        <!-- CREDIT MEMO TITLE UPPER RIGHT -->
+        <!-- DEBIT MEMO TITLE UPPER RIGHT -->
         <div style="text-align:right;">
           <p style="font-size:24px; font-weight:bold; margin:0;">DEBIT MEMO</p>
-          <p style="font-size:16px; margin:3px 0 0 0;">CM-<t t-esc="o.name"/></p>
+          <p style="font-size:16px; margin:3px 0 0 0;">
+            <t t-esc="o.name"/>
+          </p>
         </div>
       </div>
 
@@ -23,7 +30,7 @@
         <!-- Left: Customer Table -->
         <table style="width:60%; border-collapse:collapse; font-size:13px; border:1px solid #000;">
           <tr style="background:#f7f7f7;">
-            <td style="width:20%; font-weight:bold; padding:8px;">To:</td>
+            <td style="width:25%; font-weight:bold; padding:8px;">To:</td>
             <td style="padding:8px; font-weight:bold;"><t t-esc="o.partner_id.name"/></td>
           </tr>
           <tr>
@@ -31,8 +38,11 @@
             <td style="padding:8px;"><t t-esc="o.partner_id.contact_address or ''"/></td>
           </tr>
           <tr>
-            <td style="font-weight:bold; padding:8px;">VAT REG TIN:</td>
-            <td style="padding:8px;"><t t-esc="o.partner_id.vat or ''"/></td>
+            <td style="font-weight:bold; padding:8px;">TIN:</td>
+            <td style="padding:8px;">
+              <t t-esc="cust_partner.vat or ''"/>
+              <t t-if="vat_status_label"> | <t t-esc="vat_status_label"/></t>
+            </td>
           </tr>
         </table>
 
