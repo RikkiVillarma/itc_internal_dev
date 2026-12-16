@@ -372,6 +372,13 @@ class AccountPayment(models.Model):
 
         res = super().action_post()
 
+        outbound_payments = self.filtered(
+            lambda payment: payment.payment_type == 'outbound' and not payment.release_date
+        )
+        outbound_payments.write({
+            'release_date': fields.Date.context_today(self),
+        })
+
         wht_payments._reconcile_wht_with_invoice()
 
         # Log WHT summary
@@ -432,6 +439,12 @@ class AccountPayment(models.Model):
 
 class AccountPaymentRegister(models.TransientModel):
     _inherit = 'account.payment.register'
+
+    release_date = fields.Date(
+        string='Release Date',
+        default=fields.Date.context_today,
+        help='Date the payment will be released to the payee.',
+    )
 
     # ------------------------------------------------------------------
     # Fields
@@ -554,6 +567,7 @@ class AccountPaymentRegister(models.TransientModel):
     # ------------------------------------------------------------------
     def _create_payment_vals_from_wizard(self, batch_result):
         vals = super()._create_payment_vals_from_wizard(batch_result)
+        vals['release_date'] = self.release_date
         if self.tax_id and self.tax_amount:
             vals['payment_tax_id'] = self.tax_id.id
             vals['payment_base_amount'] = self.base_amount
