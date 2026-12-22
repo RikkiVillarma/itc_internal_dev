@@ -58,7 +58,7 @@ class AccountPayment(models.Model):
     wht_tax_ids = fields.Many2many(
         'account.tax',
         string="Withholding Tax",
-        domain="[('type_tax_use', '=', 'sale')]"
+        domain="[('type_tax_use', 'in', ('sale', 'purchase', 'none'))]"
     )
     wht_amount = fields.Monetary(
         string="WHT Amount",
@@ -80,6 +80,43 @@ class AccountPayment(models.Model):
         copy=False,
         readonly=True
     )
+
+    def _get_wht_invoices(self):
+        """Return invoices related to the payment, including memo matches."""
+        self.ensure_one()
+        invoices = self.reconciled_invoice_ids
+        if not invoices and self.memo:
+            invoices = self.env['account.move'].search([
+                ('name', '=', self.memo),
+                ('move_type', 'in', ('out_invoice', 'in_invoice')),
+                ('company_id', '=', self.company_id.id),
+            ], limit=1)
+        return invoices
+
+    def _sync_wht_from_invoice(self):
+        """Copy invoice-line WHT into the payment-specific WHT field.
+
+        Preserve a tax explicitly selected on the payment. This fallback is
+        for payments recreated from an invoice whose WHT is already present
+        in account.move.line.withholding_tax_ids.
+        """
+        for payment in self.filtered(lambda p: not p.wht_tax_ids):
+            taxes = payment._get_wht_invoices().invoice_line_ids.mapped(
+                'withholding_tax_ids'
+            )
+            if taxes:
+                payment.wht_tax_ids = [Command.set(taxes.ids)]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        payments = super().create(vals_list)
+        payments._sync_wht_from_invoice()
+        return payments
+
+    @api.onchange('memo', 'partner_id')
+    def _onchange_invoice_wht_tax_ids(self):
+        """Show invoice WHT when the invoice reference is entered."""
+        self._sync_wht_from_invoice()
 
     @api.depends('wht_tax_ids', 'reconciled_invoice_ids', 'memo')
     def _compute_wht_amount(self):
@@ -194,7 +231,7 @@ class AccountPayment(models.Model):
         # Payments created by the Register Payment wizard already carry the
         # exact base/WHT figures (incl. partial-payment proration), so don't
         # overwrite them with the memo-based wht_amount.
-        if self.env.context.get('wht_from_register'):
+        if self.env.context.get('wht_from_register') and self.payment_tax_id:
             return
         for pay in self:
             if not pay.wht_tax_ids or not pay.wht_amount:
@@ -346,6 +383,10 @@ class AccountPayment(models.Model):
             'currency_id': currency.id,
             'partner_id': self.partner_id.id if self.partner_id else False,
             'tax_base_amount': base_amount,
+            # withholding_tax_ids on account.move.line is computed from
+            # tax_ids. Keep every WHT selected on the payment, rather than
+            # only the representative payment_tax_id.
+            'tax_ids': [Command.set(self.wht_tax_ids.ids)],
         }
         _set_line_amounts(tax_line_vals, tax_amount_currency, tax_balance)
         line_vals_list.append(tax_line_vals)
@@ -366,6 +407,7 @@ class AccountPayment(models.Model):
         # posting, and _prepare_move_line_default_vals needs these fields.
         # If the payment already has a draft entry (reset to draft to add
         # WHT), its lines are rebuilt so the CWT line is included.
+        self._sync_wht_from_invoice()
         wht_payments = self.filtered('wht_tax_ids')
         wht_payments._sync_wht_to_payment_tax()
         wht_payments._rebuild_wht_move_lines()
@@ -475,6 +517,39 @@ class AccountPaymentRegister(models.TransientModel):
         string='Tax Breakdown',
         compute='_compute_tax_breakdown',
     )
+
+    def _get_selected_wht_taxes(self):
+        """Get WHT taxes already assigned to the selected invoice lines."""
+        return self.line_ids.mapped('withholding_tax_ids')
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+
+        if 'tax_id' in fields_list and not values.get('tax_id'):
+            active_model = self.env.context.get('active_model')
+            active_ids = self.env.context.get('active_ids', [])
+            if active_model == 'account.move.line':
+                lines = self.env['account.move.line'].browse(active_ids)
+            elif active_model == 'account.move':
+                lines = self.env['account.move'].browse(active_ids).line_ids
+            else:
+                lines = self.env['account.move.line']
+
+            taxes = lines.mapped('withholding_tax_ids')
+            if taxes:
+                values['tax_id'] = taxes[0].id
+
+        return values
+
+    @api.onchange('line_ids')
+    def _onchange_invoice_withholding_tax(self):
+        """Default the wizard WHT from the selected invoice lines."""
+        for wizard in self:
+            if not wizard.tax_id:
+                taxes = wizard._get_selected_wht_taxes()
+                if taxes:
+                    wizard.tax_id = taxes[0]
 
     # ------------------------------------------------------------------
     # Compute

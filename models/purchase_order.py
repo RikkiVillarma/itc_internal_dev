@@ -169,7 +169,9 @@ class PurchaseOrderLine(models.Model):
     def _is_withholding_tax(self, tax):
         """Placeholder criterion — amount < 0.
         TODO: replace with finalized identification logic (tax group / flag)."""
-        return tax.amount < 0
+        # WHT rates can be positive (for example WC 160).  VAT taxes are
+        # identified by x_vat_category; an unset category denotes WHT.
+        return not tax.x_vat_category
 
     def get_vat_category(self):
         """Return 'vatable', 'zero_rated' or 'exempt' for this line.
@@ -231,12 +233,35 @@ class AccountMoveLine(models.Model):
     def _is_withholding_tax(self, tax):
         """Placeholder criterion — amount < 0.
         TODO: replace with finalized identification logic (tax group / flag)."""
-        return tax.amount < 0
-
+        # WHT rates can be positive (for example WC 160).  VAT taxes are
+        # identified by x_vat_category; an unset category denotes WHT.
+        return not tax.x_vat_category
     @api.depends('tax_ids')
     def _compute_split_taxes(self):
         for line in self:
             wht = line.tax_ids.filtered(line._is_withholding_tax)
+
+            # A customer/vendor WHT selected during payment registration is
+            # stored on the payment, not on the posted invoice line. Expose
+            # that reconciled payment WHT here as well, so the invoice line
+            # shows the same withholding tax without altering its posted
+            # accounting tax configuration.
+            receivable_lines = line.move_id.line_ids.filtered(
+                lambda move_line: move_line.account_id.account_type in (
+                    'asset_receivable', 'liability_payable'
+                )
+            )
+            # Odoo 18 exposes reconciliation links through partial
+            # reconcile records rather than reconciled_line_ids.
+            payment_lines = (
+                receivable_lines.mapped('matched_debit_ids.credit_move_id')
+                | receivable_lines.mapped('matched_credit_ids.debit_move_id')
+            )
+            # payment_id is defined on account.move.line in Odoo 18, not on
+            # account.move.
+            payments = payment_lines.filtered('payment_id').mapped('payment_id')
+            wht |= payments.mapped('wht_tax_ids')
+
             line.withholding_tax_ids = wht
             line.display_tax_ids = line.tax_ids - wht
 
