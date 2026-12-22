@@ -44,7 +44,11 @@
               </tr>
               <tr>
                 <td style="border:1px solid black; padding:5px;">Voucher Date</td>
-                <td style="border:1px solid black; padding:5px;"><t t-esc="voucher_date"/></td>
+                <td style="border:1px solid black; padding:5px;">
+                  <!-- <t t-esc="voucher_date.strftime('%m-%d-%Y')"/> m/d/year--> 
+                  <t t-esc="voucher_date.strftime('%B %d, %Y')"/>
+  
+                </td>
               </tr>
               <tr>
                 <td style="border:1px solid black; padding:5px;">Voucher Amount</td>
@@ -54,7 +58,9 @@
               </tr>
               <tr>
                 <td style="border:1px solid black; padding:5px;">Released Date</td>
-                <td style="border:1px solid black; padding:5px;"><t t-esc="release_date or ''"/></td>
+                <td style="border:1px solid black; padding:5px;">
+                  <t t-esc="release_date.strftime('%B %d, %Y') if release_date else ''"/>
+                </td>
               </tr>
             </table>
           </td>
