@@ -11,6 +11,10 @@
             <form string="Request for Payment">
 
                 <header>
+                    <button name="%(action_report_request_for_payment)d"
+                            string="Print RFP"
+                            type="action"
+                            class="btn-info"/>
                     <button name="action_submit"
                             string="Submit"
                             type="object"
@@ -297,8 +301,10 @@
 
     <!-- ── Root menu (top navigation bar) ────────────────────────────── -->
     <menuitem id="menu_rfp_root"
-              name="Requests for Payment"
-              sequence="90"/>
+              name="Request For Payment"
+              sequence="90"
+              web_icon="itc_internal_dev,static/icon/rfp.png"
+    />
 
     <!-- ── First-level: main grouping ────────────────────────────────── -->
     <menuitem id="menu_rfp_main"

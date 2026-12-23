@@ -174,7 +174,9 @@
 
     <menuitem id="menu_collection_receipt_root"
               name="Collection Receipts"
-              sequence="10"/>
+              sequence="10"
+              web_icon="itc_internal_dev,static/icon/collection_receipt.png"
+    />
 
     <menuitem id="menu_collection_receipt"
               name="Collection Receipts"

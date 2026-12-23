@@ -42,6 +42,7 @@
         'report/bir_1702q_report.xml',
         'report/bir_2307_report.xml',
         'report/bir_2550m_report.xml',
+        'report/request_for_payment_report.xml',
         #Views
         #'views/salary_advance_views.xml',
         'views/res_partner_views.xml',

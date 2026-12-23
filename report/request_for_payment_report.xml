@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_request_for_payment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page rfp-page">
+                        <style>
+                            .rfp-page {
+                                font-family: Arial, Helvetica, sans-serif;
+                                font-size: 10px;
+                                color: #000;
+                                width: 100%;
+                                min-height: 100%;
+                                padding: 0;
+                                margin: 0;
+                                box-sizing: border-box;
+                            }
+                            .rfp-wrapper {
+                                width: 100%;
+                                min-height: 292mm;
+                                padding: 3mm 5mm 2mm 5mm;
+                                box-sizing: border-box;
+                            }
+                            .rfp-page table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                            }
+                            .rfp-page td, .rfp-page th {
+                                padding: 3px 4px;
+                                vertical-align: middle;
+                            }
+                            .rfp-header {
+                                border: 2px solid #000;
+                                border-radius: 16px;
+                                text-align: center;
+                                padding: 4px 6px 5px;
+                                margin-bottom: 7px;
+                            }
+                            .rfp-company { font-size: 16px; font-weight: bold; }
+                            .rfp-address { font-size: 9px; margin-top: 2px; }
+                            .rfp-phone { font-size: 9px; margin-top: 2px; }
+                            .rfp-title { font-size: 15px; font-weight: bold; margin-top: 3px; }
+                            .rfp-control {
+                                text-align: right;
+                                font-weight: bold;
+                                font-size: 10px;
+                                padding: 0 7px 7px;
+                            }
+                            .rfp-control span { text-decoration: underline; }
+                            .rfp-meta td { border: 1px solid #000; height: 20px; }
+                            .rfp-meta .label {
+                                width: 18%;
+                                font-weight: bold;
+                                white-space: nowrap;
+                            }
+                            .rfp-meta .value { width: 82%; }
+                            .rfp-details { margin-top: 12px; }
+                            .rfp-details th {
+                                border: 1px solid #000;
+                                text-align: center;
+                                font-size: 10px;
+                                height: 21px;
+                            }
+                            .rfp-details td {
+                                border-left: 1px solid #000;
+                                border-right: 1px solid #000;
+                                height: 22px;
+                            }
+                            .rfp-details .particulars { width: 47%; }
+                            .rfp-details .amount { width: 17%; text-align: right; }
+                            .rfp-details .ewt { width: 17%; text-align: right; }
+                            .rfp-details .net { width: 19%; text-align: right; }
+                            .rfp-details .remarks td {
+                                height: 22px;
+                                vertical-align: top;
+                            }
+                            .rfp-details .remarks-label { font-weight: bold; }
+                            .rfp-details .line-area td { height: 24px; vertical-align: top; }
+                            .rfp-details .total td {
+                                border-top: 1px solid #000;
+                                border-bottom: 1px solid #000;
+                                font-weight: bold;
+                                height: 22px;
+                            }
+                            .rfp-details .total-label { text-align: left; }
+                            .rfp-signatures { margin-top: 12px; }
+                            .rfp-signatures td { height: 36px; vertical-align: top; }
+                            .rfp-signature-name {
+                                display: block;
+                                margin-top: 22px;
+                                text-align: center;
+                                min-height: 12px;
+                                border-bottom: 1px solid #000;
+                            }
+                            .rfp-payment { margin-top: 5px; }
+                            .rfp-payment td { border: 1px solid #000; height: 19px; }
+                            .rfp-payment .payment-title { font-weight: bold; }
+                            .rfp-payment .payment-label { width: 33%; }
+                            .rfp-payment .payment-value { width: 67%; text-align: right; }
+                            .rfp-footer { margin-top: 12px; font-size: 8px; line-height: 1.45; }
+                            .rfp-footer div { white-space: nowrap; }
+                        </style>
+
+                        <div class="rfp-wrapper">
+                        <div class="rfp-header">
+                            <div class="rfp-company"><t t-esc="doc.company_id.name or user.company_id.name"/></div>
+                            <div class="rfp-address">
+                                <!-- <t t-if="doc.company_id.partner_id" t-esc="doc.company_id.partner_id.contact_address"/> -->
+                                <t>Lot 1A Colours Town Center Alabang Zapote Rd. co. Marcos Alvarez Avenue Talon Uno 1740 City of Las Pinas NCR Fourth District Philippines. Las Pinas 1740 Philippines</t>
+                            </div>
+                            <div class="rfp-phone">
+                                <t t-if="doc.company_id.phone">Tel. No. <t t-esc="doc.company_id.phone"/></t>
+                            </div>
+                            <div class="rfp-title">REQUEST FOR PAYMENT FORM</div>
+                        </div>
+
+                        <div class="rfp-control">CONTROL NO.: <span t-esc="doc.name"/></div>
+
+                        <table class="rfp-meta">
+                            <tr>
+                                <td class="label">PAYEE:</td>
+                                <td class="value">
+                                    <t t-if="doc.payee_type == 'employee'" t-esc="doc.employee.name"/>
+                                    <t t-else="" t-esc="doc.supplier.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="label">REFERENCE:</td>
+                                <td class="value" t-esc="doc.reference_number or ''"/>
+                            </tr>
+                            <tr>
+                                <td class="label">REFERENCE DATE:</td>
+                                <td class="value"><span t-field="doc.reference_date"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label">RP DATE:</td>
+                                <td class="value"><span t-field="doc.rfp_date"/></td>
+                            </tr>
+                            <tr>
+                                <td class="label">DUE DATE:</td>
+                                <td class="value"><span t-field="doc.due_date"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="rfp-details">
+                            <colgroup>
+                                <col class="particulars"/>
+                                <col class="amount"/>
+                                <col class="ewt"/>
+                                <col class="net"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>PARTICULARS</th>
+                                    <th>AMOUNT</th>
+                                    <th>EWT AMOUNT</th>
+                                    <th>NET AMOUNT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="remarks">
+                                    <td colspan="4"><span class="remarks-label">Remarks :</span> <t t-esc="doc.remarks or ''"/></td>
+                                </tr>
+                                <t t-foreach="doc.rfp_line_ids" t-as="line">
+                                    <tr class="line-area">
+                                        <td><t t-esc="line.particulars"/></td>
+                                        <td class="amount"><span t-field="line.amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                        <td class="ewt"><span t-field="line.ewt_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                        <td class="net"><span t-field="line.net_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="line-area" t-if="not doc.rfp_line_ids">
+                                    <td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
+                                </tr>
+                                <tr class="total">
+                                    <td class="total-label">TOTAL AMOUNT PAYABLE</td>
+                                    <td class="amount"><t t-esc="'{:,.2f}'.format(sum(doc.rfp_line_ids.mapped('amount')))"/></td>
+                                    <td class="ewt"><span t-field="doc.amount_ewt" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                    <td class="net"><span t-field="doc.amount_net" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="rfp-signatures">
+                            <tr>
+                                <td width="50%">Requested by:<span class="rfp-signature-name"><t t-esc="doc.requested_by.name or ''"/></span></td>
+                                <td width="50%">Approved by:<span class="rfp-signature-name"><t t-esc="doc.noted_by.name or ''"/></span></td>
+                            </tr>
+                            <tr>
+                                <td>Check by:<span class="rfp-signature-name"><t t-esc="doc.prepared_by.name or ''"/></span></td>
+                                <td>
+                                    <table class="rfp-payment">
+                                        <tr><td colspan="2" class="payment-title">Mode of Payment Details</td></tr>
+                                        <tr><td class="payment-label">Cash</td><td class="payment-value">&#160;</td></tr>
+                                        <tr><td class="payment-label">Check</td><td class="payment-value">&#160;</td></tr>
+                                        <tr><td class="payment-label">Check No.:</td><td class="payment-value">&#160;</td></tr>
+                                        <tr><td class="payment-label">Check Date:</td><td class="payment-value">&#160;</td></tr>
+                                        <tr><td class="payment-label">Signature:</td><td class="payment-value">&#160;</td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div class="rfp-footer">
+                            <!-- <div>Printed By: <t t-esc="user.name"/></div> -->
+                            <div>Printed By: InnovaThink Corporation.. (Open Edition - Tax Based Accounting System)</div>
+                            <div>Acknowledgment Certificate No.: </div>
+                            <div>Acknowledgment Certificate Date Issued: </div>
+                            <!-- <div>Permitted Series Range: <t t-esc="doc.company_id.x_bir_series_range or ''"/></div> -->
+                            <div>Permitted Series Range: Permitted Series Range: RFP-000000000001 - RFP-999999999999</div>
+                        </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_request_for_payment" model="ir.actions.report">
+        <field name="name">Request for Payment</field>
+        <field name="model">request.for.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">itc_internal_dev.report_request_for_payment</field>
+        <field name="report_file">itc_internal_dev.report_request_for_payment</field>
+        <!-- <field name="print_report_name">'Request for Payment %s' % (object.name)</field> -->
+        <field name="print_report_name">'%s' % (object.name)</field>
+        <field name="paperformat_id" ref="itc_internal_dev.a4_paperformat"/>
+        <field name="binding_model_id" ref="model_request_for_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

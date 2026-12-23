@@ -265,7 +265,7 @@
         <field name="view_mode">pivot,graph,list</field>
     </record>
 
-    <menuitem id="menu_cash_advance_root" name="Cash Advance" web_icon="fa-money"/>
+    <menuitem id="menu_cash_advance_root" name="Cash Advance" web_icon="itc_internal_dev,static/icon/cash_advance.png"/>
     <menuitem id="menu_cash_advance_management" name="Cash Advances" parent="menu_cash_advance_root" action="action_cash_advance_kanban"/>
     <menuitem id="menu_cash_advance_liquidation" name="Liquidation Lines" parent="menu_cash_advance_root" action="action_cash_advance_liquidation_list"/>
     <menuitem id="menu_cash_advance_reports" name="Reports" parent="menu_cash_advance_root" action="action_cash_advance_reports"/>

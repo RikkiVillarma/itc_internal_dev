@@ -106,6 +106,13 @@ class RequestForPayment(models.Model):
     # -------------------------------------------------------------------------
     # Currency
     # -------------------------------------------------------------------------
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
     currency_id = fields.Many2one(
         comodel_name='res.currency',
         string='Currency',
