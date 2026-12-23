@@ -1,114 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
   <template id="custom_report_debit_memo">
-    <t t-call="web.external_layout">
+    <t t-call="web.html_container">
     <t t-foreach="docs" t-as="o">
 
-    <!-- TIN type comes from the commercial (company) partner, where the TIN lives -->
+    <!-- TIN type comes from the commercial partner, where the TIN lives -->
     <t t-set="cust_partner" t-value="o.partner_id.commercial_partner_id"/>
     <t t-set="tin_type" t-value="cust_partner.x_vat_status"/>
     <t t-set="vat_status_label" t-value="{'vat': 'VAT Registered', 'non_vat': 'Non-VAT'}.get(tin_type, '')"/>
 
-    <div class="page" style="font-family: Arial, sans-serif; font-size: 13px; padding: 20px;">
+    <div class="page" style="font-family: Arial, sans-serif; font-size: 11px; padding: 0;">
     <main>
 
-      <!-- HEADER (Company header handled by external_layout) -->
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:25px;">
-        <div></div>
-        <!-- DEBIT MEMO TITLE UPPER RIGHT -->
-        <div style="text-align:right;">
-          <p style="font-size:24px; font-weight:bold; margin:0;">DEBIT MEMO</p>
-          <p style="font-size:16px; margin:3px 0 0 0;">
-            <t t-esc="o.name"/>
-          </p>
-        </div>
-      </div>
+      <!-- COMPANY HEADER AND DEBIT MEMO TITLE -->
+      <table style="width:100%; border-collapse:collapse; margin-bottom:35px;">
+        <tr>
+          <td style="width:60%; vertical-align:top; padding-top:32px;">
+            <div style="font-family:Arial, sans-serif; font-size:20px; font-weight:900; margin-bottom:4px;">
+              <t t-esc="o.company_id.name"/>
+            </div>
+            <div>Lot 1A Colours Town Center Alabang Zapote Road corner Marcos Alvarez Avenue</div>
+            <div>Talon Uno 1740 City of Las Pinas NCR Fourth District Philippines</div>
+            <div>VAT REG TIN: <t t-esc="o.company_id.vat or ''"/></div>
+            <div>Telephone No.: <t t-esc="o.company_id.phone or ''"/></div>
+            <div>Business Style: <t t-esc="o.company_id.name"/></div>
+          </td>
+          <td style="width:40%; vertical-align:top; text-align:right;">
+            <div style="font-family:'Arial Black', Arial, sans-serif; font-size:26px; font-weight:900;">DEBIT MEMO</div>
+            <div style="font-family:'Arial Black', Arial, sans-serif; font-size:20px; font-weight:900; margin-top:3px;"><t t-esc="o.name"/></div>
+          </td>
+        </tr>
+      </table>
 
       <!-- CUSTOMER BLOCK -->
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px;">
-
-        <!-- Left: Customer Table -->
-        <table style="width:60%; border-collapse:collapse; font-size:13px; border:1px solid #000;">
-          <tr style="background:#f7f7f7;">
-            <td style="width:25%; font-weight:bold; padding:8px;">To:</td>
-            <td style="padding:8px; font-weight:bold;"><t t-esc="o.partner_id.name"/></td>
-          </tr>
-          <tr>
-            <td style="font-weight:bold; padding:8px;">Address:</td>
-            <td style="padding:8px;"><t t-esc="o.partner_id.contact_address or ''"/></td>
-          </tr>
-          <tr>
-            <td style="font-weight:bold; padding:8px;">TIN:</td>
-            <td style="padding:8px;">
-              <t t-esc="cust_partner.vat or ''"/>
-              <t t-if="vat_status_label"> | <t t-esc="vat_status_label"/></t>
-            </td>
-          </tr>
-        </table>
-
-        <!-- Right: Date -->
-        <div style="text-align:right; font-size:13px; margin-top:-15px; padding-left:20px;">
+      <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
+        <tr>
+          <td style="width:65%; vertical-align:top;">
+            <table style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:11px;">
+              <tr>
+                <td style="padding:7px; vertical-align:top; width:12%; font-weight:bold;">To:</td>
+                <td style="padding:7px; line-height:1.35;">
+                  <div style="font-weight:bold;"><t t-esc="o.partner_id.name"/></div>
+                  <div><t t-esc="o.partner_id.contact_address or ''"/></div>
+                  <div>VAT REG TIN: <t t-esc="cust_partner.vat or ''"/></div>
+                </td>
+              </tr>
+            </table>
+          </td>
+          <td style="width:35%; vertical-align:bottom; text-align:right; padding-left:20px; font-size:11px;">
             <strong>DATE:</strong>
             <t t-esc="o.invoice_date.strftime('%m/%d/%Y %H:%M:%S') if o.invoice_date else (o.create_date.strftime('%m/%d/%Y %H:%M:%S') if o.create_date else '')"/>
-        </div>
+          </td>
+        </tr>
+      </table>
 
-      </div>
-
-
-      <!-- CLEAN PROFESSIONAL DESCRIPTION & AMOUNTS TABLE -->
-      <table style="width:100%; border-collapse:collapse; font-size:13px; border:1px solid #000;">
+      <!-- DESCRIPTION AND AMOUNTS TABLE -->
+      <table style="width:100%; border-collapse:collapse; font-size:11px; border:1px solid #000;">
         <thead>
-          <tr style="background:#f2f2f2;">
-            <th style="width:70%; padding:8px; text-align:left;">DESCRIPTION</th>
-            <th style="width:30%; padding:8px; text-align:right;">AMOUNT</th>
+          <tr>
+            <th style="width:70%; padding:7px; text-align:center; letter-spacing:4px; border:1px solid #000;">DESCRIPTION</th>
+            <th style="width:30%; padding:7px; text-align:center; border:1px solid #000;">AMOUNT</th>
           </tr>
         </thead>
-
         <tbody>
-          <tr>
-            <!-- Left Column: Remarks, Reference, Reason -->
-            <td style="padding:0;">
-              <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <tr style="height:400px; vertical-align:top;">
+            <td style="padding:0; border-right:1px solid #000;">
+              <table style="width:100%; border-collapse:collapse; font-size:11px;">
                 <tr>
-                  <td style="padding:6px 8px;"><strong>REMARKS:</strong></td>
-                  <td style="padding:6px 8px; text-align:right;"><t t-esc="o.state or ''"/></td>
+                  <td style="padding:7px 10px; width:25%;"><strong>REMARKS:</strong></td>
+                  <td style="padding:7px 10px;"><t t-esc="o.state or ''"/></td>
                 </tr>
                 <tr>
-                  <td style="padding:6px 8px;"><strong>REFERENCE:</strong> <t t-esc="o.ref or ''"/></td>
-                  <td style="padding:6px 8px; text-align:right;"><t t-esc="o.x_reference_number"/></td>
+                  <td style="padding:7px 10px;"><strong>REFERENCE:</strong></td>
+                  <td style="padding:7px 10px;"><t t-esc="o.ref or o.x_reference_number or ''"/></td>
                 </tr>
                 <tr>
-                  <td style="padding:6px 8px;"><strong>REASON:</strong> </td>
-                  <td style="padding:6px 8px; text-align:right;"></td>
+                  <td style="padding:7px 10px;"><strong>REASON:</strong></td>
+                  <td style="padding:7px 10px;"></td>
                 </tr>
               </table>
             </td>
-
-            <!-- Right Column: Subtotal, VAT, Other Charges -->
             <td style="padding:0; vertical-align:top;">
-              <table style="width:100%; border-collapse:collapse; font-size:13px;">
+              <table style="width:100%; border-collapse:collapse; font-size:11px;">
                 <tr>
-                  <td style="padding:6px 8px; font-weight:bold;">Subtotal</td>
-                  <td style="padding:6px 8px; text-align:right;"><t t-esc="o.amount_untaxed"/></td>
+                  <td style="padding:7px 10px;">VATABLE</td>
+                  <td style="padding:7px 10px; text-align:right;"><t t-esc="'{:,.2f}'.format(o.amount_untaxed or 0)"/></td>
                 </tr>
                 <tr>
-                  <td style="padding:6px 8px; font-weight:bold;">VAT</td>
-                  <td style="padding:6px 8px; text-align:right;"><t t-esc="o.amount_tax"/></td>
+                  <td style="padding:7px 10px;">ZERO RATED</td>
+                  <td style="padding:7px 10px; text-align:right;">0.00</td>
                 </tr>
                 <tr>
-                  <td style="padding:6px 8px; font-weight:bold;">Other Charges</td>
-                  <td style="padding:6px 8px; text-align:right;">0.00</td>
+                  <td style="padding:7px 10px;">VAT-EXEMPT</td>
+                  <td style="padding:7px 10px; text-align:right;">0.00</td>
+                </tr>
+                <tr>
+                  <td style="padding:7px 10px;">VAT (12%)</td>
+                  <td style="padding:7px 10px; text-align:right;"><t t-esc="'{:,.2f}'.format(o.amount_tax or 0)"/></td>
                 </tr>
               </table>
             </td>
           </tr>
         </tbody>
-
         <tfoot>
-          <tr style="background:#f9f9f9;">
-            <td style="padding:8px; font-weight:bold;">TOTAL</td>
-            <td style="padding:8px; text-align:right; font-weight:bold;">
-              <t t-esc="o.amount_total"/>
+          <tr>
+            <td style="padding:8px; font-weight:bold; text-align:right; border-top:1px solid #000;">TOTAL:</td>
+            <td style="padding:8px; text-align:right; font-weight:bold; border-top:1px solid #000;">
+              <t t-esc="'{:,.2f}'.format(o.amount_total or 0)"/>
             </td>
           </tr>
         </tfoot>
@@ -128,12 +126,35 @@
         </tr>
       </table>
 
+      <!-- FOOTER / BIR INFORMATION -->
+      <div style="font-size:10px; line-height:1.5; margin-top:12px;">
+        <div>Printed By : Etaxpoint Software Solutions Corp. (Open Edition - Tax Based Accounting System)</div>
+        <div>Acknowledgment Certificate No.:</div>
+        <div>Acknowledgment Certificate Date Issued:</div>
+        <div>Permitted Series Range: DM-000000000001 - DM-999999999999</div>
+      </div>
+
     </main>
     </div>
 
     </t>
     </t>
   </template>
+
+  <!-- DEBIT MEMO PAPER FORMAT: US LETTER, 20 POINT MARGINS -->
+  <record id="paperformat_debit_memo_letter" model="report.paperformat">
+    <field name="name">Debit Memo - Letter</field>
+    <field name="default" eval="False"/>
+    <field name="format">Letter</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">20</field>
+    <field name="margin_bottom">20</field>
+    <field name="margin_left">20</field>
+    <field name="margin_right">20</field>
+    <field name="header_line" eval="False"/>
+    <field name="header_spacing">0</field>
+    <field name="dpi">90</field>
+  </record>
 
   <!-- REPORT ACTION -->
   <record id="action_report_debit_memo_custom" model="ir.actions.report">
@@ -142,8 +163,8 @@
     <field name="report_type">qweb-pdf</field>
     <field name="report_name">itc_internal_dev.custom_report_debit_memo</field>
     <field name="print_report_name">'Debit Memo - %s' % (object.name)</field>
+    <field name="paperformat_id" ref="itc_internal_dev.paperformat_debit_memo_letter"/>
     <field name="binding_model_id" ref="account.model_account_move"/>
     <field name="binding_type">report</field>
   </record>
-
 </odoo>
